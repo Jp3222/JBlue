@@ -688,12 +688,12 @@ public final class UserViewComponent extends JDialog implements ComponentStates 
     }
 
     private void loadUserInformation() {
-        id_field.setText(usuario.getId());
-        name_field.setText(usuario.getFirstName());
-        last_name1_field.setText(usuario.getLastName1());
-        last_name2_field.setText(usuario.getLastName2());
-        date_register_field.setText(usuario.getDateRegister());
-        user_type_field.setText(usuario.getUserType());
+//        id_field.setText(usuario.getId());
+//        name_field.setText(usuario.getFirstName());
+//        last_name1_field.setText(usuario.getLastName1());
+//        last_name2_field.setText(usuario.getLastName2());
+//        date_register_field.setText(usuario.getDateRegister());
+//        user_type_field.setText(usuario.getUserType());
         loadUserPayments();
     }
 

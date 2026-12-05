@@ -33,7 +33,7 @@ import jsoftware.com.jutil.util.JFuncLogs;
  * @author juan pablo campos casasanero
  * @param <T>
  */
-public class ComboBoxController<T extends JDBMapObject> extends AbstractComponentController<T> {
+public class ComboBoxController<T> extends AbstractComponentController<T> {
 
     private static final long serialVersionUID = 1L;
     private ListComponentDAO<T> dao;
@@ -54,7 +54,7 @@ public class ComboBoxController<T extends JDBMapObject> extends AbstractComponen
             if (list.isEmpty()) {
                 list.addAll(dao.getList(c));
             }
-            box.addItem((T) new JDBMapObject() {
+            box.addItem((T) new Object(){
                 @Override
                 public String toString() {
                     return "SELECCIONA ELEMENTO";

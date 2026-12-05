@@ -109,11 +109,11 @@ public class OwnerRegisterProcessService extends AbstractService {
         return res;
     }
 
-    public boolean search(JDBConnection connection, ProcessWrapperDTO dto) {
+    public boolean search(JDBConnection connection, SystemSession ss, ProcessWrapperDTO dto) {
         boolean res;
         try {
             UserDTO user = dto.getUser();
-            res = process_service.exists(connection, user);
+            res = process_service.exists(connection, ss, user);
             if (process_service.isError()) {
                 returnMessageError(process_service.getErrorCode(), process_service.getUserMessage());
                 return false;
@@ -179,7 +179,7 @@ public class OwnerRegisterProcessService extends AbstractService {
 
     public boolean exist(JDBConnection connection, SystemSession ss, ProcessWrapperDTO dto) {
         boolean res = false;
-        res = dto.getProcess()!= null;
+        res = dto.getProcess() != null;
         if (!res) {
             return false;
         }

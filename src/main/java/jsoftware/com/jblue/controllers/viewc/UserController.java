@@ -83,7 +83,7 @@ public class UserController extends AbstractDBViewController<UserDTO> implements
             if (!res || user_service.isError()) {
                 returnMessage(view, user_service.getUserMessage());
             }
-            res = address_service.insert(connection, dto.getAddress());
+            res = address_service.insert(connection, ss, dto.getAddress(), -1);
             if (!res || address_service.isError()) {
                 returnMessage(view, address_service.getUserMessage());
             }

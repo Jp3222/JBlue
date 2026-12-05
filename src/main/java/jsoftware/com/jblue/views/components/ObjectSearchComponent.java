@@ -51,12 +51,12 @@ public final class ObjectSearchComponent<T extends JDBMapObject> extends JDialog
     }
 
     public static UserDTO getUser(JFrame padre) {
-        ObjectSearchComponent<UserDTO> o = new ObjectSearchComponent(padre, true, CacheFactory.USERS);
-        o.setVisible(true);
-        if (o.getReturnStatus() == ObjectSearchComponent.RET_CANCEL) {
-            return null;
-        }
-        return o.getObjectSearch();
+//        ObjectSearchComponent<UserDTO> o = new ObjectSearchComponent(padre, true, CacheFactory.USERS);
+//        o.setVisible(true);
+//        if (o.getReturnStatus() == ObjectSearchComponent.RET_CANCEL) {
+//            return null;
+//        }
+        return new UserDTO();
     }
 
     public static WaterIntakeTypeDTO getWaterIntakeType(JFrame padre) {

@@ -22,7 +22,7 @@ public class DTOsDefaultFactory {
     }
     
     
-    public BlockedUserDTO getProcessLockDTO(String employee_id, String office_id) {
+    public BlockedUserDTO getProcessLockDTO(int employee_id, int office_id) {
         BlockedUserDTO dto = new BlockedUserDTO();
         dto.put("apply_unlocked", "1");
         dto.put("description_update", "BLOQUEO GENERADO POR INFORMACION EXISTENTE");

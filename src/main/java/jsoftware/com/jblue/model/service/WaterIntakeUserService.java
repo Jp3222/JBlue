@@ -54,6 +54,8 @@ public class WaterIntakeUserService extends AbstractService {
                     return updateStatus(connection, dto, "2");
                 case 8, 9, 10, 11, 12://MOVIMIENTOS ADICIONALES
                     return addMov(connection, dto);
+                case 17:
+                    return registerExistsUser(connection, dto);
                 default:
                     throw new AssertionError();
             }
@@ -69,6 +71,24 @@ public class WaterIntakeUserService extends AbstractService {
         boolean res = false;
         String obs = dto.getDescription();
         obs += "REGISTRO DE NUEVA TOMA DE AGUA POTABLE";
+        dto.setDescription(obs);
+        int insert = wki_user.insert(connection, dto);
+        res = insert > 0;
+        if (!res) {
+            returnMessageError("TOMA DE AGUA NO REGISTRADA");
+        }
+        res = hys.insert(connection, Const.INDEX_WKI_USER, "SE REGISTRO EL TITULAR: %s - %s".formatted(dto.getId(), dto.getUser_name()));
+        if (!res) {
+            returnMessageError("REGISTRO EN BITACORA CORRUPTO");
+        }
+        res = true;
+        return res;
+    }
+
+    private boolean registerExistsUser(JDBConnection connection, WaterIntakeUserDTO dto) throws SQLException, DataAccesObjectException {
+        boolean res = false;
+        String obs = dto.getDescription();
+        obs += "REGISTRO UN USUARIO EXISTENTE";
         dto.setDescription(obs);
         int insert = wki_user.insert(connection, dto);
         res = insert > 0;

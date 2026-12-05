@@ -35,7 +35,7 @@ public class InstanceAuthService extends AbstractService {
                 throw new ServiceException(1, "OFICINA NO REGISTRADA");
             }
             InstanceAuthDTO instance = res.get();
-            if (!progra_user.equals(instance.getDbUser())) {
+            if (!progra_user.equals(instance.getDb_user())) {
                 throw new ServiceException(2, "CREDENCIAL DE ACCESO CORRUPTA");
             }
         } catch (SQLException ex) {

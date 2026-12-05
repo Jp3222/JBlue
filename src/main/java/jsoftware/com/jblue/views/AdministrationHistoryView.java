@@ -70,7 +70,7 @@ public final class AdministrationHistoryView extends AbstractModuleView<Administ
         LocalDate now = LocalDate.now();
         current_year_fiscal_field.setText(String.valueOf(now.getYear()));
         InstanceAuthDTO current_instance = SystemSession.getInstancia().getCurrent_instance();
-        root_user_field.setText(current_instance.getOwnerName());
+        root_user_field.setText(current_instance.getOwner_name());
     }
 
     /**

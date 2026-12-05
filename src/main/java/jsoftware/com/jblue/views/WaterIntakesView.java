@@ -667,7 +667,7 @@ public final class WaterIntakesView extends AbstractProcessView<WaterIntakeDTO> 
     @Override
     public WaterIntakeDTO getValues(boolean update) {
         Map<String, Object> map;
-        String _user = user_search.getId();
+        String _user = user_search.getId() + "";
         String _water_inatke = water_intake_types_search.getId();
         String _cost_procedure = operation_cost_field.getText();
         String _street1 = street1_search.getId();
@@ -683,7 +683,7 @@ public final class WaterIntakesView extends AbstractProcessView<WaterIntakeDTO> 
         } else {
             map = saveInsert(_cost_procedure, _water_inatke, _user, user_search.toString(), _street1, _street2, _location, _description, _status);
         }
-        return new WaterIntakeDTO(map);
+        return new WaterIntakeDTO();
     }
 
     public Map<String, Object> saveInsert(

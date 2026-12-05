@@ -93,7 +93,7 @@ public final class ShoppingCartProcess extends AbstractWizardView<ShopCartWrappe
         for (AbstractModuleView<ShopCartWrapperDTO> i : views) {
             i.initialState();
         }
-        getDtoWrapper().clear();
+        dto_wrapper.clear();
         card_layout.show(root_panel, step1.getName());
     }
 
@@ -129,8 +129,6 @@ public final class ShoppingCartProcess extends AbstractWizardView<ShopCartWrappe
             default ->
                 dto.isPayment_valid();
         };
-        System.out.println(valid);
-        System.out.println(!valid);
         if (!valid) {
             JOptionPane.showMessageDialog(
                     this,

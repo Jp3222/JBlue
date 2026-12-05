@@ -5,6 +5,7 @@
 package jsoftware.com.jblue.views.mod.pro;
 
 import java.awt.CardLayout;
+import java.util.Arrays;
 import javax.swing.JTabbedPane;
 import jsoftware.com.jblue.controllers.viewc.UserRegisterController;
 import jsoftware.com.jblue.model.dto.wrp.UserRegisterWrapperDTO;
@@ -31,6 +32,7 @@ public final class UserRegisterProcess extends AbstractFormView<UserRegisterWrap
 
     /**
      * Creates new form RegusterUserProcess
+     *
      * @param dto
      */
     public UserRegisterProcess(UserRegisterWrapperDTO dto) {
@@ -38,6 +40,18 @@ public final class UserRegisterProcess extends AbstractFormView<UserRegisterWrap
         user_view = UserRegisterView.getInstance(dto);
         address_view = AddressRegisterView.getInstance(dto);
         card_layout = (CardLayout) root_panel.getLayout();
+        build();
+    }
+
+    public UserRegisterProcess() {
+        super();
+        dto_wrapper = new UserRegisterWrapperDTO("17", "REGISTRO DE USUARIOS");
+        controller = new UserRegisterController();
+        setDto_wrapper(dto_wrapper);
+        setController(controller);
+        user_view = UserRegisterView.getInstance(dto_wrapper);
+        address_view = AddressRegisterView.getInstance(dto_wrapper);
+        views.addAll(Arrays.asList(user_view, address_view));
         build();
     }
 

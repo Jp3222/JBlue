@@ -9,6 +9,7 @@ import java.math.BigInteger;
 import javax.swing.JOptionPane;
 import jsoftware.com.jblue.controllers.Controller;
 import jsoftware.com.jblue.model.abst.AbstractValidation;
+import jsoftware.com.jblue.model.dto.wrp.PaymentConceptWrapperDTO;
 import jsoftware.com.jblue.model.dto.wrp.SpecificationWrapperDTO;
 import jsoftware.com.jblue.util.Func;
 import jsoftware.com.jblue.views.framework.AbstractModuleView;
@@ -20,7 +21,7 @@ import jsoftware.com.jpaymentlib.model.dto.PaymentImportDTO;
  *
  * @author juanp
  */
-public final class PaymentImportView extends AbstractModuleView<SpecificationWrapperDTO> implements DBObjectValues<PaymentImportDTO>, ShowDataModel {
+public final class PaymentImportView extends AbstractModuleView<PaymentConceptWrapperDTO> implements DBObjectValues<PaymentImportDTO>, ShowDataModel {
 
     private static final long serialVersionUID = 1L;
 
@@ -30,7 +31,7 @@ public final class PaymentImportView extends AbstractModuleView<SpecificationWra
      * @param dto
      * @param controller
      */
-    public PaymentImportView(SpecificationWrapperDTO dto, Controller controller) {
+    public PaymentImportView(PaymentConceptWrapperDTO dto, Controller controller) {
         super(dto, controller);
         initComponents();
         build();
@@ -369,9 +370,8 @@ public final class PaymentImportView extends AbstractModuleView<SpecificationWra
         if (!res) {
             return;
         }
-        SpecificationWrapperDTO dto = getDtoWrapper();
-        dto.setPayment_import(getValues(true));
-        dto.setPayment_import_valid(res);
+        PaymentConceptWrapperDTO dto = getDtoWrapper();
+        dto.setImports(getValues(true));
     }
 
     @Override

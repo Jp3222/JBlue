@@ -87,7 +87,7 @@ public class UserRegisterController extends FormController {
             }
             ProcessWrapperDTO dto = view.getDtoWrapper();
             //EJECUTAR EL MOVIMIENTO
-            res = service.exists(c, dto.getUser());
+            res = service.exists(c, ss, dto.getUser());
             if (service.isError()) {
                 returnMessage(view, service.getUserMessage(), false);
                 return;

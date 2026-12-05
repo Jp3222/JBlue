@@ -31,6 +31,7 @@ public class ProcessWrapperDTO extends ModuleWrapperDTO {
     private boolean user_exists;
     //PASO 1
     private UserDTO user;
+    private boolean is_consumer;
     private boolean user_valid;
 
     //PASO 2
@@ -116,6 +117,14 @@ public class ProcessWrapperDTO extends ModuleWrapperDTO {
 
     public void setUser(UserDTO user) {
         this.user = user;
+    }
+
+    public boolean isIs_consumer() {
+        return is_consumer;
+    }
+
+    public void setIs_consumer(boolean is_consumer) {
+        this.is_consumer = is_consumer;
     }
 
     public boolean isUser_valid() {

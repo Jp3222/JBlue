@@ -44,9 +44,10 @@ public class AdministrationHistoryService extends AbstractService {
         AdministrationHistoryDTO current_admin = ss.getCurrentAdministration();
         boolean res = false;
         try {
+            
             //SE TRASPASA EL ID DE LA OFICINA, DE LA INSTANCIA ACTUAL
-            ss.put("office_id", ss.getCurrent_instance().getOfficeId());
-            ss.put("root", ss.getCurrent_instance().getEmployeeDefault());
+            ss.put("office_id", ss.getCurrent_instance().getOffice_id());
+            ss.put("root", ss.getCurrent_instance().getEmployee_default());
             //SI LA ADMINISTRACION ACTUAL NO HA SIDO REGISTRADA, SE REGISTRA
             //SI NO ES ASI, SE ACTUALIZA
             if (Func.isNull(current_admin)) {

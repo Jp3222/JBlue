@@ -74,7 +74,7 @@ public abstract class AbstractPayment implements PaymentModel {
     }
 
     protected boolean isWaterIntakeNull() {
-        return user.get("water_intake_object") == null;
+        return false;
     }
 
     protected int payment(int payment_type, int status) {
@@ -85,7 +85,7 @@ public abstract class AbstractPayment implements PaymentModel {
     @Override
     public void setUser(UserDTO usuario) {
         this.user = usuario;
-        this.water_intake_type = (WaterIntakeTypeDTO) usuario.get("water_intake_object");
+        this.water_intake_type = null;
     }
 
     @Override

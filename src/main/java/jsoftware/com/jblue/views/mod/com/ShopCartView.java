@@ -44,11 +44,11 @@ import jsoftware.com.jblue.views.framework.ShowDataModel;
  * @version 1.0
  */
 public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> implements ListSearchViewModel<WaterIntakeUserDTO>, ShowDataModel, DBObjectValues<WaterIntakeUserPaymentDTO> {
-    
+
     public static String DEFAULT_LAST_MONTH_PAID = "XX";
     public static String DEFAULT_LAST_YEAR_PAID = "XXXX";
     public static String DEFAULT_MONTHS_PAID = "0";
-    
+
     private static final long serialVersionUID = 1L;
 
     /**
@@ -80,7 +80,7 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
         list_months_paid.addAll(Arrays.asList(ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic));
         build();
     }
-    
+
     public ShopCartView(ShopCartWrapperDTO dto_wrapper, Controller controller) {
         super(dto_wrapper, controller);
         //Nueva vista
@@ -91,7 +91,7 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
         list_months_paid.addAll(Arrays.asList(ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic));
         build();
     }
-    
+
     @Override
     public void build() {
         components();
@@ -99,14 +99,14 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
         initialState();
         finalState();
     }
-    
+
     @Override
     public void components() {
         LocalDate date = LocalDate.now();
         fiscal_year_model = new SpinnerNumberModel(date.getYear(), date.getYear() - 5, date.getYear() + 5, 1);
         jSpinner1.setModel(fiscal_year_model);
     }
-    
+
     @Override
     public void events() {
         ShopCartController con = (ShopCartController) controller;
@@ -115,13 +115,14 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
             wki_user_list.addMouseListener(con);
         }
     }
-    
+
     @Override
     public void initialState() {
         jSpinner1.setValue(LocalDate.now().getYear());
         all_months_button.setEnabled(false);
         for (JCheckBox i : list_months_paid) {
             i.setEnabled(false);
+            i.setSelected(false);
         }
         user_name_field.setText(null);
         user_type_field.setText(null);
@@ -136,8 +137,12 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
         search_field_list.setText(null);
         DefaultListModel<WaterIntakeUserDTO> model = (DefaultListModel<WaterIntakeUserDTO>) wki_user_list.getModel();
         model.removeAllElements();
+        ShopCartWrapperDTO wrp = getDtoWrapper();
+        if (Func.isNotNull(wrp)) {
+            wrp.getMonths().clear();
+        }
     }
-    
+
     @Override
     public void finalState() {
     }
@@ -790,7 +795,7 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
     public static final int MONTHS_PAID = 0;
     public static final int MONTHS_NOT_PAID = 1;
     public static final int SELECTED_MONTHS = 2;
-    
+
     @Override
     public void getData() {
         boolean res = isValuesOK();
@@ -799,9 +804,8 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
         }
         dto_wrapper.setMonth_list_valid(res);
         dto_wrapper.setWki_usr_pym(getValues(true));
-        System.out.println(dto_wrapper.getWki_usr_pym().toString());
     }
-    
+
     public List<JCheckBox> getListMonth(int option) {
         return switch (option) {
             case ShopCartView.MONTHS_PAID ->
@@ -823,52 +827,52 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
                 list_months_paid;
         };
     }
-    
+
     @Override
     public JList<WaterIntakeUserDTO> getList() {
         return wki_user_list;
     }
-    
+
     @Override
     public JTextField getTextComponentList() {
         return search_field_list;
     }
-    
+
     @Override
     public String getTextSearchList() {
         return search_field_list.getText().trim().replace(" ", "_").toUpperCase();
     }
-    
+
     @Override
     public DefaultListModel<WaterIntakeUserDTO> getListModel() {
         return list_model;
     }
-    
+
     @Override
     public void setCountElements(int count) {
         count_elements_label.setText(String.valueOf(count));
     }
-    
+
     @Override
     public int getCountElements() {
         return Integer.parseInt(count_elements_label.getText());
     }
-    
+
     @Override
     public void setScreenListInfo() {
-        
+
     }
-    
+
     @Override
     public WaterIntakeUserDTO getObjectSearch() {
         return object_search;
     }
-    
+
     @Override
     public void setObjectSearch(WaterIntakeUserDTO object) {
         object_search = object;
     }
-    
+
     @Override
     public void showData() {
         ShopCartWrapperDTO wrp = getDtoWrapper();
@@ -883,20 +887,26 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
         user_type_field.setText(dto.getTipo_usuario());
         water_intake_type.setText(dto.getTipo_toma());
         cost_field.setText(dto.getCuota().toString());
-        
+
         last_month_paid_field.setText(dto.getUlt_mes_pago() == -1 ? DEFAULT_LAST_MONTH_PAID : String.valueOf(dto.getUlt_mes_pago()));
         last_year_paid_field.setText(dto.getUlt_año_pago() == -1 ? DEFAULT_LAST_YEAR_PAID : String.valueOf(dto.getUlt_año_pago()));
         months_paid_field.setText(String.valueOf(dto.getMeses_pagados()));
+        fiscal_year_model.setMinimum(dto.getUlt_año_pago() + 1);
+        fiscal_year_model.setValue(dto.getUlt_año_pago());
+        fiscal_year_model.setMinimum(dto.getUlt_año_pago());
+
         //SI LA PLANILLA DE PAGO YA ESTA PAGADA, SE PASA AL SIGUIENTE AÑO
         if (dto.getStatus_pagos() == 7 || dto.getMeses_pagados() == 12 || dto.getUlt_año_pago() == 12) {
             fiscal_year_model.setMinimum(dto.getUlt_año_pago() + 1);
             fiscal_year_model.setValue(dto.getUlt_año_pago() + 1);
+            fiscal_year_model.setMinimum(dto.getUlt_año_pago());
             //
             last_month_paid_field.setText(DEFAULT_LAST_MONTH_PAID);
             last_year_paid_field.setText(String.valueOf(dto.getUlt_año_pago()));
             months_paid_field.setText("0");
             for (JCheckBox i : list_months_paid) {
                 i.setEnabled(true);
+                i.setSelected(false);
             }
             return;
         }
@@ -916,11 +926,14 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
 
         // OBTENEMOS LA FECHA DE REGISTRO DE LA TOMA
         LocalDateTime registrationDate = dto.getDate_register();
+        // OBTENEMOS LA FECHA ACTUAL PARA VALIDAR EJERCICIOS FUTUROS
+        LocalDateTime now = LocalDateTime.now();
         int regYear = (registrationDate != null) ? registrationDate.getYear() : 0;
         int regMonth = (registrationDate != null) ? registrationDate.getMonthValue() : 1;
 
         // OBTENEMOS EL AÑO FISCAL SELECCIONADO EN EL SPINNER (ej. 2026)
         int selectedFiscalYear = (int) jSpinner1.getValue();
+        boolean is_current_year = now.getYear() <= selectedFiscalYear;
 
         // RECORREMOS CADA CHECKBOX DE MES (índice 0 = Ene [1], 1 = Feb [2], ..., 11 = Dic [12])
         for (int i = 0; i < list_months_paid.size(); i++) {
@@ -930,15 +943,16 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
             boolean isEnabled = true;
 
             // REGLA 1: Si el año fiscal seleccionado es ANTERIOR al año de registro, se bloquea todo el año
-            if (selectedFiscalYear < regYear) {
+            if (is_current_year && selectedFiscalYear < regYear) {
                 isEnabled = false;
             } // REGLA 2: Si es el AÑO DE REGISTRO, solo se habilitan los meses EQUIVALENTES o POSTERIORES al mes de alta
-            else if (selectedFiscalYear == regYear) {
+            else if (is_current_year && selectedFiscalYear == regYear) {
                 if (monthNumber < regMonth) {
                     isEnabled = false; // Meses anteriores al alta no aplican
                 }
             }
-            // REGLA 3: Si ya está pagado previamente (según tu DTO), usualmente se bloquea para evitar doble pago
+            // REGLA 4: Si ya está pagado previamente (según tu DTO), usualmente se bloquea para evitar doble pago
+            // esta regla es la de mayor peso ya que en caso de adelantar ejercicios futuros debe ser capaz de bloquear pagos ya realizados
             // (Puedes ajustar esta condición si permites re-pagar o corregir)
             if (checkBox.isSelected()) {
                 // Si prefieres que lo ya pagado no se pueda desmarcar o modificar directamente aquí:
@@ -947,7 +961,7 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
             checkBox.setEnabled(isEnabled);
         }
     }
-    
+
     @Override
     public boolean isValuesOK() {
         boolean res;
@@ -974,10 +988,10 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
         if (selectedMonths == null || selectedMonths.isEmpty()) {
             return true;
         }
-        
+
         boolean foundFirstSelected = false;
         boolean foundGapAfterStart = false;
-        
+
         for (JCheckBox i : selectedMonths) {
             //SE EVALUAN SOLO LOS MESES HABILITADOS
             if (i.isEnabled()) {
@@ -995,13 +1009,13 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
                         foundGapAfterStart = true;
                     }
                 }
-                
+
             }
         }
-        
+
         return true;
     }
-    
+
     @Override
     public WaterIntakeUserPaymentDTO getValues(boolean update) {
         ShopCartWrapperDTO wrp = getDtoWrapper();
@@ -1026,7 +1040,7 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
         }
         return dto;
     }
-    
+
     public int get(String var) {
         switch (var.toUpperCase()) {
             case "ENE" -> {
@@ -1069,5 +1083,5 @@ public final class ShopCartView extends AbstractModuleView<ShopCartWrapperDTO> i
                 throw new AssertionError();
         }
     }
-    
+
 }

@@ -40,7 +40,6 @@ import jsoftware.com.jblue.views.framework.AbstractProcessView;
 import jsoftware.com.jblue.views.framework.DBObjectValues;
 import jsoftware.com.jblue.views.framework.ProcessViewBuilder;
 import jsoftware.com.jblue.views.framework.TableSearchViewModel;
-import jsoftware.com.jutil.db.JDBMapObject;
 import jsoftware.com.jutil.swingw.modelos.JTableModel;
 
 /**
@@ -1118,17 +1117,17 @@ public final class UserView extends AbstractProcessView<UserDTO> implements DBOb
     @Override
     public void setScreenTableInfo() {
         curp_field.setText(object_search.getCurp());
-        first_name_field.setText(object_search.getFirstName());
-        last_name1_field.setText(object_search.getLastName1());
-        last_name2_field.setText(object_search.getLastName2());
-        gender_field.setSelectedIndex(Integer.parseInt(object_search.getGender()));
-        water_intakes_type_field.setSelectedItem((WaterIntakeTypeDTO) object_search.get("water_inatke_type_object"));
-        street1_field.setSelectedItem((StreetDTO) object_search.get("street1_object"));
-        street2_field.setSelectedItem((StreetDTO) object_search.get("street2_object"));
-        phone_number1_field.setText(object_search.getPhoneNumber1());
-        phone_number2_field.setText(object_search.getPhoneNumber2());
-        email_field.setText(object_search.getEmail());
-        date_birday_field.setText(object_search.getBirthdate());
+        first_name_field.setText(object_search.getFirst_name());
+        last_name1_field.setText(object_search.getLast_name1());
+        last_name2_field.setText(object_search.getLast_name2());
+        gender_field.setSelectedIndex(object_search.getGender());
+//        water_intakes_type_field.setSelectedItem((WaterIntakeTypeDTO) object_search.get("water_inatke_type_object"));
+//        street1_field.setSelectedItem((StreetDTO) object_search.get("street1_object"));
+//        street2_field.setSelectedItem((StreetDTO) object_search.get("street2_object"));
+//        phone_number1_field.setText(object_search.getPhoneNumber1());
+//        phone_number2_field.setText(object_search.getPhoneNumber2());
+//        email_field.setText(object_search.getEmail());
+//        date_birday_field.setText(object_search.getBirthdate());
 
     }
 
@@ -1177,7 +1176,7 @@ public final class UserView extends AbstractProcessView<UserDTO> implements DBOb
         if (update) {
         } else {
         }
-        return new UserDTO(map);
+        return new UserDTO();
     }
 
     @Override

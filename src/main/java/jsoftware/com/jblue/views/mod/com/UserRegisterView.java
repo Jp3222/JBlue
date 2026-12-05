@@ -5,12 +5,11 @@
 package jsoftware.com.jblue.views.mod.com;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.JOptionPane;
-import jsoftware.com.jblue.controllers.viewc.OwnerRegisterProcessController;
-import jsoftware.com.jblue.controllers.viewc.UserRegisterController;
 import jsoftware.com.jblue.model.abst.AbstractValidation;
 import jsoftware.com.jblue.model.dto.UserDTO;
 import jsoftware.com.jblue.model.dto.UserTypeDTO;
@@ -23,14 +22,13 @@ import jsoftware.com.jblue.util.Formats;
 import jsoftware.com.jblue.util.Func;
 import jsoftware.com.jblue.views.framework.AbstractModuleView;
 import jsoftware.com.jblue.views.framework.DBObjectValues;
-import jsoftware.com.jblue.views.framework.FormModel;
 import jsoftware.com.jblue.views.framework.ShowDataModel;
-import jsoftware.com.jblue.views.framework.WizardModel;
 import jsoftware.com.jutil.db.JDBConnection;
 
 /**
  *
  * @author juanp
+ * @param <T>
  */
 public final class UserRegisterView<T extends ModuleWrapperDTO> extends AbstractModuleView<T> implements DBObjectValues<UserDTO>, ShowDataModel {
 
@@ -63,19 +61,8 @@ public final class UserRegisterView<T extends ModuleWrapperDTO> extends Abstract
 
     @Override
     public void components() {
-        switch (instance) {
-            case 1 -> {
-                OwnerRegisterProcessController owner_controller = (OwnerRegisterProcessController) getDtoWrapper().getController(WizardModel.MAIN_CONTROLLER);
-                if (Func.isNotNull(owner_controller)) {
-                    search_user_button.addActionListener(owner_controller);
-                }
-            }
-            case 2 -> {
-                UserRegisterController user_controller = (UserRegisterController) getDtoWrapper().getController(FormModel.MAIN_CONTROLLER);
-                if (Func.isNotNull(user_controller)) {
-                    search_user_button.addActionListener(user_controller);
-                }
-            }
+        if (Func.isNotNull(controller)) {
+            search_user_button.addActionListener(controller);
         }
     }
 
@@ -484,7 +471,7 @@ public final class UserRegisterView<T extends ModuleWrapperDTO> extends Abstract
             dto.setUser_valid(res);
             //SE GUARDA EL USUARIO
             UserDTO values = getValues(false);
-            dto.getUser().setMap(values.getMap());
+            dto.setUser(values);
         }
 
     }
@@ -518,6 +505,7 @@ public final class UserRegisterView<T extends ModuleWrapperDTO> extends Abstract
 
     @Override
     public UserDTO getValues(boolean update) {
+        UserDTO dto = new UserDTO();
         //RECOPILACION DE DATOS
         Map<String, Object> map = new HashMap<>();
         String rfc = Formats.geDBInputFormat(rfc_field.getText());
@@ -525,59 +513,52 @@ public final class UserRegisterView<T extends ModuleWrapperDTO> extends Abstract
         String firstName = Formats.geDBInputFormat(first_name_field.getText());
         String lastName1 = Formats.geDBInputFormat(last_name1_field.getText());
         String lastName2 = Formats.geDBInputFormat(last_name2_field.getText());
-        String gender = String.valueOf(gender_field.getSelectedIndex());
-        String birday = birdate_field.getDate().format(DateTimeFormatter.ISO_DATE);
-        birday = Formats.geDBInputFormat(birday);
+        int gender = gender_field.getSelectedIndex();
+        LocalDate birday = birdate_field.getDate();
         String email = email_field.getText();
         String number_phone1 = Formats.geDBInputFormat(phone_number1_field.getText());
         String number_phone2 = Formats.geDBInputFormat(phone_number2_field.getText());
         int selectedIndex = user_type_field.getSelectedIndex();
-        String user_type = user_type_field.getItemAt(selectedIndex).getId();
+        int user_type = user_type_field.getItemAt(selectedIndex).getId();
 
         // --- LÓGICA PARA NUEVO REGISTRO ---//
-        Func.putIfNotNull(map, "rfc", rfc);
-        Func.putIfNotNull(map, "curp", curp);
-        Func.putIfNotNull(map, "first_name", firstName);
-        Func.putIfNotNull(map, "last_name1", lastName1);
-        Func.putIfNotNull(map, "last_name2", lastName2);
-        Func.putIfNotNull(map, "gender", gender);
-        Func.putIfNotNull(map, "birthdate", birday);
-        Func.putIfNotNull(map, "email", email);
-        Func.putIfNotNull(map, "phone_number1", number_phone1);
-        Func.putIfNotNull(map, "phone_number2", number_phone2);
-        Func.putIfNotNull(map, "user_type", user_type);
+        dto.setRfc(rfc);
+        dto.setCurp(curp);
+        dto.setFirst_name(firstName);
+        dto.setLast_name1(lastName1);
+        dto.setLast_name2(lastName2);
+        dto.setGender(gender);
+        dto.setBirthdate(birday);
+        dto.setEmail(email);
+        dto.setPhone_number1(number_phone1);
+        dto.setPhone_number2(number_phone2);
+        dto.setUser_type(user_type);
         //CREACION DE DTO
-        return new UserDTO(map);
+        return new UserDTO();
     }
 
     @Override
     public void showData() {
-        if (getDtoWrapper() instanceof ProcessWrapperDTO dto) {
-            if (dto.isUser_exists()) {
-                UserDTO user = dto.getUser();
-                rfc_field.setText(user.getRfc());
-                first_name_field.setText(user.getFirstName());
-                last_name1_field.setText(user.getLastName1());
-                last_name2_field.setText(user.getLastName2());
-                gender_field.setSelectedIndex(Integer.parseInt(user.getGender()));
-                birdate_field.setDate(Formats.getLocalDate(user.getBirthdate()));
-                phone_number1_field.setText(user.getPhoneNumber1());
-                phone_number2_field.setText(user.getPhoneNumber2());
-                email_field.setText(user.getEmail());
-            } else {
-                unlock();
-            }
+        UserDTO user = null;
+        boolean exists = false;
+        if (getDtoWrapper() instanceof UserRegisterWrapperDTO o) {
+            user = o.getUser();
+            exists = o.isUser_exists();
         }
-        if (getDtoWrapper() instanceof UserRegisterWrapperDTO dto) {
-            UserDTO user = dto.getUser();
+        if (getDtoWrapper() instanceof ProcessWrapperDTO o) {
+            user = o.getUser();
+            exists = o.isUser_exists();
+        }
+
+        if (user != null && exists) {
             rfc_field.setText(user.getRfc());
-            first_name_field.setText(user.getFirstName());
-            last_name1_field.setText(user.getLastName1());
-            last_name2_field.setText(user.getLastName2());
-            gender_field.setSelectedIndex(Integer.parseInt(user.getGender()));
-            birdate_field.setDate(Formats.getLocalDate(user.getBirthdate()));
-            phone_number1_field.setText(user.getPhoneNumber1());
-            phone_number2_field.setText(user.getPhoneNumber2());
+            first_name_field.setText(user.getFirst_name());
+            last_name1_field.setText(user.getLast_name1());
+            last_name2_field.setText(user.getLast_name2());
+            gender_field.setSelectedIndex(user.getGender());
+            birdate_field.setDate(user.getBirthdate());
+            phone_number1_field.setText(user.getPhone_number1());
+            phone_number2_field.setText(user.getPhone_number2());
             email_field.setText(user.getEmail());
         } else {
             unlock();

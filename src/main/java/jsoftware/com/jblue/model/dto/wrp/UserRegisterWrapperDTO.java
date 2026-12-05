@@ -4,9 +4,6 @@
  */
 package jsoftware.com.jblue.model.dto.wrp;
 
-import jsoftware.com.jblue.model.dto.AddressDTO;
-import jsoftware.com.jblue.model.dto.UserDTO;
-
 /**
  *
  * @author juanp
@@ -14,9 +11,6 @@ import jsoftware.com.jblue.model.dto.UserDTO;
 public final class UserRegisterWrapperDTO extends ProcessWrapperDTO {
 
     private static final long serialVersionUID = 1L;
-
-    private UserDTO user;
-    private AddressDTO address;
 
     /**
      * Constructor para el proceso de registro de titular.
@@ -26,7 +20,7 @@ public final class UserRegisterWrapperDTO extends ProcessWrapperDTO {
      */
     public UserRegisterWrapperDTO(String module_id, String module_name) {
         // El constructor padre ya ejecuta this.clear() e inicializa process = new ProcessDTO();
-        super(module_id, module_name, 3, "REGISTRO DEL CONTRIBUYENTE POR MODULO DE REGISTRO DE USUARIOS");
+        super(module_id, module_name, 8, "REGISTRO DE USUARIO EXISTENTE EN UN PADRON ANTERIOR, POR MODULO DEL SISTEMA");
         // Asignación homogénea usando la estructura de Map del DTO
         this.process.setProcess_type(17);
     }

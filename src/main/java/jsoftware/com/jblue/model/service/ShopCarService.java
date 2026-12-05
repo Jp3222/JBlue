@@ -47,7 +47,7 @@ public class ShopCarService extends AbstractService {
         dao = new ViewsDAO(dev_flag, process_name);
         payment_service = new PaymentService(dev_flag, process_name);
         ss_service = new SystemSessionService(dev_flag, process_name);
-        pym_dao = new WaterIntakePaymentUserDAO();
+        pym_dao = new WaterIntakePaymentUserDAO(dev_flag, process_name);
     }
 
     public boolean calculation(JDBConnection connection, SystemSession ss, ShopCartWrapperDTO dto) {
@@ -55,10 +55,9 @@ public class ShopCarService extends AbstractService {
         try {
             ss_service.valid(connection, ss);
             int final_employee = ss.getCurrentEmployee().getId();
-            int final_office = Integer.parseInt(ss.getCurrent_instance().getOfficeId());
-            int final_committee = Integer.parseInt(ss.getCurrent_instance().getCommitteeId());
+            int final_office = ss.getCurrent_instance().getOffice_id();
+            int final_committee = ss.getCurrent_instance().getCommittee_id();
             int final_administration = Integer.parseInt(ss.getCurrentAdministration().getId());
-            System.out.println(final_administration);
             PaymentInputDTO input = new PaymentInputBuilder()
                     .setEmployee_id(final_employee)
                     .setOffice_id(final_office)
@@ -69,6 +68,7 @@ public class ShopCarService extends AbstractService {
                     .setWater_intake_number(dto.getWki_usr_pym().getNumero_toma())
                     .setUser_name(dto.getWki_usr_pym().getNombre_usuario())
                     .setMonth_list(dto.getMonths())
+                    .setFiscal_year(dto.getWki_usr_pym().getUlt_año_pago())
                     .buildCalculateMonthlyPayment();
             PaymentWrapper calculate = payment_service.calculate(connection, input);
             dto.setPym_wrp(calculate);
@@ -120,6 +120,7 @@ public class ShopCarService extends AbstractService {
             // 3. Inserción o actualización de los meses pagados
             Optional<WaterIntakePaymentUserDTO> existingRecord = pym_dao.selectByWkiIdAndFiscalYear(connection, months_dto.getWki_id(), months_dto.getFiscal_year());
             if (existingRecord.isEmpty()) {
+                months_dto.setStatus(1);
                 res = pym_dao.insert(connection, months_dto);
             } else {
                 res = pym_dao.updateMonths(connection, months_dto);

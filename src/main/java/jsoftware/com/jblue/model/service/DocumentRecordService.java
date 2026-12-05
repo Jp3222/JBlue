@@ -33,7 +33,7 @@ public class DocumentRecordService extends AbstractService {
         history_dao = HistoryDAO.getInstance();
     }
 
-    public int save(JDBConnection connection, DocumentRecordDTO dto) {
+    public boolean save(JDBConnection connection, DocumentRecordDTO dto) {
         boolean res = false;
         int doc_rec_id = -1;
         try {
@@ -61,7 +61,7 @@ public class DocumentRecordService extends AbstractService {
                     ex.getMessage()
             );
         }
-        return doc_rec_id;
+        return res;
     }
 
 }

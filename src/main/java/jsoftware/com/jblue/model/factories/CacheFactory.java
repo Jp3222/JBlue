@@ -174,11 +174,11 @@ public final class CacheFactory {
     /**
      * Caché de usuarios.
      */
-    public static final MemoListCache<UserDTO> USERS = new MemoListCache<>(Const.USR_USER_TABLE, WaterIntakeTypeDTO.class);
+    //public static final MemoListCache<UserDTO> USERS = new MemoListCache<>(Const.USR_USER_TABLE, WaterIntakeTypeDTO.class);
     /**
      * Caché de tomas de agua (medidores).
      */
-    public static final MemoListCache<WaterIntakeDTO> WATER_INTAKES = new MemoListCache<>(Const.WKI_WATER_INTAKES_TABLE, WaterIntakeDTO.class);
+    //public static final MemoListCache<WaterIntakeDTO> WATER_INTAKES = new MemoListCache<>(Const.WKI_WATER_INTAKES_TABLE, WaterIntakeDTO.class);
 
     /**
      * Array de todas las cachés de MemoListCache a ser cargadas
@@ -187,10 +187,10 @@ public final class CacheFactory {
     public static final MemoListCache[] CACHES = {
         //EMPLOYEE_TYPES, // Se mantiene el comentario original.
         WATER_INTAKES_TYPES,
-        STREETS,
-        //EMPLOYEES,
-        USERS,
-        WATER_INTAKES,};
+        STREETS, //EMPLOYEES,
+    //USERS,
+    //WATER_INTAKES,
+    };
 
     /**
      * Realiza la carga completa de todos los catálogos estáticos y las cachés

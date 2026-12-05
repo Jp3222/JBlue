@@ -138,14 +138,14 @@ public final class SummaryView extends AbstractModuleView<ProcessWrapperDTO> imp
         UserDTO user = o.getUser();
         i = add(model, "RFC", user.getRfc(), i);
         i = add(model, "CURP", user.getCurp(), i);
-        i = add(model, "NOMBRE", user.getFirstName(), i);
-        i = add(model, "A. PATERNO", user.getLastName1(), i);
-        i = add(model, "A. MATERNO", user.getLastName2(), i);
-        i = add(model, "GENERO", gender(Integer.parseInt(user.getGender())), i);
+        i = add(model, "NOMBRE", user.getFirst_name(), i);
+        i = add(model, "A. PATERNO", user.getLast_name1(), i);
+        i = add(model, "A. MATERNO", user.getLast_name2(), i);
+        i = add(model, "GENERO", gender(user.getGender()), i);
         i = add(model, "CORREO E", user.getEmail(), i);
-        i = add(model, "TEL. 1", user.getPhoneNumber1(), i);
-        i = add(model, "TEL. 2", user.getPhoneNumber2(), i);
-        i = add(model, "TIPO DE USUARIO", owner(user.getUserType(), user.get("user_type_string").toString()), i);
+        i = add(model, "TEL. 1", user.getPhone_number1(), i);
+        i = add(model, "TEL. 2", user.getPhone_number2(), i);
+        i = add(model, "TIPO DE USUARIO", owner(user.getUser_type(), "NO VALIDO"), i);
 
         //DOCUMENTOS SOLICITADOS
         for (UserDocumentationDTO doc : o.getDocument_list()) {
@@ -167,9 +167,15 @@ public final class SummaryView extends AbstractModuleView<ProcessWrapperDTO> imp
         return o[i];
     }
 
-    private String owner(String i, String s) {
-        if (i.equals("1")) {
+    private String owner(int i, String s) {
+        if (i == 1) {
             return "TITULAR";
+        }
+        if (i == 2) {
+            return "CONSUMIDOR";
+        }
+        if (i == 3) {
+            return "INQUILINO";
         }
         return s;
     }

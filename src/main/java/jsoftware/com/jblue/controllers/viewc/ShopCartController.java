@@ -31,7 +31,6 @@ import jsoftware.com.jblue.model.events.SearchUserTyped;
 import jsoftware.com.jblue.model.factories.ConnectionFactory;
 import jsoftware.com.jblue.model.service.ShopCarService;
 import jsoftware.com.jblue.sys.SystemSession;
-import jsoftware.com.jblue.views.components.ObjectSearchComponent;
 import jsoftware.com.jblue.views.framework.AbstractModuleView;
 import jsoftware.com.jblue.views.mod.com.ShopCartView;
 import jsoftware.com.jblue.views.mod.pro.ShoppingCartProcess;
@@ -66,8 +65,6 @@ public class ShopCartController extends AbstractDBViewController {
         switch (e.getActionCommand()) {
             case "cancel" ->
                 cancel();
-            case "search_user_button" ->
-                searchUser();
             case "load_payment_concept" ->
                 quote();
             case "payment_register" ->
@@ -120,15 +117,6 @@ public class ShopCartController extends AbstractDBViewController {
 
     public void setPaymentsInfo(UserDTO user) {
 
-    }
-
-    private void searchUser() {
-        UserDTO o = ObjectSearchComponent.getUser(null);
-        if (o == null) {
-            JOptionPane.showMessageDialog(view, "Usuario no encontrado");
-            return;
-        }
-        //view.setObjectSearch(o);
     }
 
     @Override

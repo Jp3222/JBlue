@@ -62,12 +62,12 @@ public final class ServiceQuoteView extends AbstractModuleView<ShopCartWrapperDT
 
     @Override
     public void initialState() {
+        total_field.setText("$0.00");
+        model.getDataVector().clear();
     }
 
     @Override
     public void finalState() {
-        total_field.setText("$0.00");
-        model.getDataVector().clear();
     }
 
     /**

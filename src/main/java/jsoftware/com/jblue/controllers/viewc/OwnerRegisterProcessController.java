@@ -114,7 +114,7 @@ public class OwnerRegisterProcessController extends AbstractDBViewController<Pro
             }
             ProcessWrapperDTO dto = view.getDtoWrapper();
             //EJECUTAR EL MOVIMIENTO
-            res = service.search(c, dto);
+            res = service.search(c, ss, dto);
             if (service.isError()) {
                 returnMessage(view, false, service.getUserMessage());
                 return;

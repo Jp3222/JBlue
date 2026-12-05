@@ -40,13 +40,12 @@ public class WaterIntakeService extends AbstractService {
         boolean res = false;
         try {
             //[1]REGISTRA LOS DATOS DE LA NUEVA TOMA DE AGUA POTABLE]
-            int water_intake_id = wi_dao.insert(connection, dto);
-            res = water_intake_id > 0;
+            res = wi_dao.insert(connection, dto);
             if (!res) {
                 throw new ServiceException(1, "REGISTRO DE USUARIO ERRONEO");
             }
             //REGISTRO EN BITACORA
-            res = hys_service.insert(connection, ss, ss.getProgramHistoryDTO(Const.INDEX_WKI_WATER_INTAKES, water_intake_id));
+            res = hys_service.insert(connection, ss, ss.getProgramHistoryDTO(Const.INDEX_WKI_WATER_INTAKES, dto.getId()));
             if (!res) {
                 throw new ServiceException(2, "REGISTRO EN BITACORA CORRUPTO");
             }

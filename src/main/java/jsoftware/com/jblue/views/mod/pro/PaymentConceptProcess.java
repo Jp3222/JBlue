@@ -7,19 +7,18 @@ package jsoftware.com.jblue.views.mod.pro;
 import javax.swing.JTabbedPane;
 import jsoftware.com.jblue.controllers.compc.FormController;
 import jsoftware.com.jblue.controllers.viewc.PaymentConceptController;
+import jsoftware.com.jblue.model.dto.wrp.PaymentConceptWrapperDTO;
 import jsoftware.com.jblue.model.dto.wrp.SpecificationWrapperDTO;
-import jsoftware.com.jblue.views.framework.DBObjectValues;
 import jsoftware.com.jblue.views.framework.FormModel;
 import jsoftware.com.jblue.views.mod.com.PaymentConceptView;
 import jsoftware.com.jblue.views.mod.com.PaymentImportView;
 import jsoftware.com.jblue.views.vabst.AbstractFormView;
-import jsoftware.com.jpaymentlib.model.dto.PaymentConceptDTO;
 
 /**
  *
  * @author juanp
  */
-public final class PaymentConceptProcess extends AbstractFormView<SpecificationWrapperDTO> {
+public final class PaymentConceptProcess extends AbstractFormView<PaymentConceptWrapperDTO> implements FormModel<PaymentConceptWrapperDTO>{
 
     private static final long serialVersionUID = 1L;
 
@@ -31,7 +30,7 @@ public final class PaymentConceptProcess extends AbstractFormView<SpecificationW
      * Creates new form PaymentConceptProcess
      */
     public PaymentConceptProcess() {
-        this.dto_wrapper = new SpecificationWrapperDTO("8", "CONCEPTO DE PAGO", 4, "REGISTRO DE UN NUEVO CONCEPTO E IMPORTES POR EL MODULO CORRESPONDIENTE AL SISTEMA");
+        this.dto_wrapper = new PaymentConceptWrapperDTO();
         this.controller = new PaymentConceptController();
         this.fcontroller = new FormController();
         setDto_wrapper(dto_wrapper);

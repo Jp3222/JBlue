@@ -27,10 +27,6 @@ public abstract class AbstractModuleView<T extends ModuleWrapperDTO> extends Sim
      * DTO envoltorio con todos los objetos necesarios para manejar el proceso
      */
     protected T dto_wrapper;
-    /**
-     * Controlador principal de la vista
-     */
-    protected Controller controller;
 
     protected final List<AbstractModuleView<T>> views;
     protected int current_index;

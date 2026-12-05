@@ -38,7 +38,7 @@ public class StreetService extends AbstractService {
         try {
             connection.setAutoCommit(false);
             int final_employee = ss.getCurrentEmployee().getId();
-            String final_colony = ss.getCurrent_instance().getColonyId();
+            int final_colony = ss.getCurrent_instance().getColony_id();
 
             //REGISTRO DEL OBJETO
             StreetDTO street = dto.getStreet();
@@ -111,7 +111,7 @@ public class StreetService extends AbstractService {
         try {
             connection.setAutoCommit(false);
             StreetDTO street = dto.getStreet();
-            street.put("colony_id", ss.getCurrent_instance().getColonyId());
+            street.put("colony_id", ss.getCurrent_instance().getColony_id());
             street.put("status", String.valueOf(Const.INDEX_STATUS_ELIMINADO_3));
             street.put("employee_last_update", dto.getCurrent_employee().getId());
             res = dao.insert(connection, street);

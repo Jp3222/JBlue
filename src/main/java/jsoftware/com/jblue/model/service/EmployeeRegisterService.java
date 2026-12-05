@@ -59,12 +59,12 @@ public class EmployeeRegisterService extends AbstractService {
             connection.setAutoCommit(false);
 
             int final_employee = ss.getCurrentEmployee().getOffice_id();
-            String final_office = ss.getCurrent_instance().getOfficeId();
-            String final_committee = ss.getCurrent_instance().getCommitteeId();
+            int final_office = ss.getCurrent_instance().getOffice_id();
+            int final_committee = ss.getCurrent_instance().getCommittee_id();
 
             // [3] Registro de Empleado
             EmployeeDTO emp = dto.getEmployee();
-            emp.setCommittee_id(Integer.parseInt(final_committee));
+            emp.setCommittee_id(final_committee);
             emp.setLast_employee_update(final_employee);
 
             res = employee.insert(connection, ss, emp);
@@ -76,7 +76,7 @@ public class EmployeeRegisterService extends AbstractService {
             // [4] Registro de Usuario asociado al Empleado
             EmployeeUserDTO usr = dto.getEmployee_user();
             usr.setId(emp.getId());
-            usr.setOffice_id(Integer.parseInt(final_committee));
+            usr.setOffice_id(final_committee);
             usr.setDescription(emp.toString());
             usr.setLast_employee_update(final_employee);
 

@@ -4,18 +4,25 @@
  */
 package jsoftware.com.jblue.model.service;
 
+import java.net.UnknownHostException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import jsoftware.com.jblue.model.abst.AbstractService;
+import jsoftware.com.jblue.model.constants.Const;
 import jsoftware.com.jblue.model.dao.ViewsDAO;
+import jsoftware.com.jblue.model.dto.ProgramHistoryDTO;
+import jsoftware.com.jblue.model.dto.TransactionHistoryDTO;
 import jsoftware.com.jblue.model.dto.WaterIntakeUserDTO;
 import jsoftware.com.jblue.model.dto.vw.WaterIntakeUserPaymentDTO;
 import jsoftware.com.jblue.model.dto.wrp.ShopCartWrapperDTO;
 import jsoftware.com.jblue.model.exp.DataAccesObjectException;
+import jsoftware.com.jblue.model.exp.ServiceException;
 import jsoftware.com.jblue.model.exp.SystemException;
+import jsoftware.com.jblue.model.exp.imp.CorruptInsertionException;
+import jsoftware.com.jblue.model.exp.imp.KeyNotGenerateException;
 import jsoftware.com.jblue.sys.SystemSession;
 import jsoftware.com.jblue.utils.platf.FuncLogs;
 import jsoftware.com.jpaymentlib.model.dao.WaterIntakePaymentUserDAO;
@@ -40,6 +47,8 @@ public class ShopCarService extends AbstractService {
     private final PaymentService payment_service;
     private final ViewsDAO dao;
     private final WaterIntakePaymentUserDAO pym_dao;
+    private final TransactionHistoryService transaction;
+    private final HistoryService hys;
 
     public ShopCarService(boolean dev_flag, String process_name) {
         super(dev_flag, process_name);
@@ -48,6 +57,8 @@ public class ShopCarService extends AbstractService {
         payment_service = new PaymentService(dev_flag, process_name);
         ss_service = new SystemSessionService(dev_flag, process_name);
         pym_dao = new WaterIntakePaymentUserDAO(dev_flag, process_name);
+        transaction = new TransactionHistoryService(dev_flag, process_name);
+        hys = new HistoryService(dev_flag, process_name);
     }
 
     public boolean calculation(JDBConnection connection, SystemSession ss, ShopCartWrapperDTO dto) {
@@ -82,12 +93,26 @@ public class ShopCarService extends AbstractService {
 
     public boolean payment(JDBConnection connection, SystemSession ss, ShopCartWrapperDTO dto) {
         boolean res = false;
+        PaymentWrapper pw = dto.getPym_wrp();
+        TransactionHistoryDTO transaction_dto = pw.getTransaction();
+        try {
+            boolean insert = transaction.insert(connection, ss, transaction_dto);
+            if (!insert || transaction.isError()) {
+                return returnMessageError("INICIO TRANSACCION CORRUPTO");
+            }
+        } catch (SQLException ex) {
+            FuncLogs.log(getClass(), ex, process_name, "", ex.getMessage());
+            return returnMessageError(ex.getMessage());
+        } catch (ServiceException ex) {
+            FuncLogs.log(getClass(), ex, process_name, "", ex.getMessage());
+            return returnMessageError(ex.getErrorCode(), ex.getMessage());
+        }
         try {
             connection.setAutoCommit(false);
             ss_service.valid(connection, ss);
 
             // 1. Guardar la cabecera e importes del pago
-            res = payment_service.save(connection, ss, dto.getPym_wrp());
+            res = payment_service.save(connection, ss, pw, transaction_dto.getId());
             if (!res) {
                 rollback(connection);
                 return returnMessageError(payment_service.getUserMessage());
@@ -122,8 +147,18 @@ public class ShopCarService extends AbstractService {
             if (existingRecord.isEmpty()) {
                 months_dto.setStatus(1);
                 res = pym_dao.insert(connection, months_dto);
+                if (res) {
+                    ProgramHistoryDTO programHistoryDTO = ss.getProgramHistoryDTO(transaction_dto.getId(), Const.INDEX_WKI_PYM_USER, months_dto.getId(), true);
+                    programHistoryDTO.setDescription("SE ACTUALIZARON LOS ADEUDOS DEL CONTRIBUYENTE: " + wki_user_pym.getNombre_usuario() + ", AÑO: " + months_dto.getFiscal_year());
+                    res = hys.insert(connection, ss, programHistoryDTO);
+                }
             } else {
                 res = pym_dao.updateMonths(connection, months_dto);
+                if (res) {
+                    ProgramHistoryDTO programHistoryDTO = ss.getProgramHistoryDTO(transaction_dto.getId(), Const.INDEX_WKI_PYM_USER, months_dto.getId(), true);
+                    programHistoryDTO.setDescription("SE ACTUALIZARON LOS ADEUDOS DEL CONTRIBUYENTE: " + wki_user_pym.getNombre_usuario() + ", AÑO: " + months_dto.getFiscal_year());
+                    res = hys.update(connection, ss, programHistoryDTO);
+                }
             }
 
             if (!res) {
@@ -166,7 +201,8 @@ public class ShopCarService extends AbstractService {
             if (wki_user != null) {
                 wki_user.setId(wki_user_pym.getId_toma());
                 wki_user.setUser_id(wki_user_pym.getId_usuario());
-
+                wki_user.setWater_intake_id(wki_user_pym.getId_toma());
+                wki_user.setUser_name(wki_user_pym.getNombre_usuario());
                 // Corrección del string format con comodines %s
                 String observation = "PAGO REALIZADO CON EL FOLIO: %s Y NO DE OPERACION: %s"
                         .formatted(dto.getPym_wrp().getPayment().getId(), dto.getPym_wrp().getOperation().getId());
@@ -177,22 +213,46 @@ public class ShopCarService extends AbstractService {
                 wki_user.setLast_amount_paid(dto.getPym_wrp().getHeader().getTotal_amount());
                 wki_user.setLast_employee_update(ss.getCurrentEmployee().getId());
 
-                res = wki_service.updateLastPayment(connection, ss, wki_user);
+                res = wki_service.updateLastPayment(connection, ss, wki_user, transaction_dto.getId());
                 if (!res) {
                     rollback(connection);
                     return returnMessageError(wki_service.getUserMessage());
                 }
             }
-
             commit(connection);
-            return returnMessageOk("OPERACION EXITOSA");
+            res = returnMessageOk("OPERACION EXITOSA");
         } catch (SystemException | SQLException ex) {
             rollback(connection);
             FuncLogs.log(getClass(), ex, process_name, "payment", ex.getMessage());
             return returnMessageError(ex.getMessage());
+        } catch (ServiceException ex) {
+            System.getLogger(ShopCarService.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        } catch (UnknownHostException ex) {
+            System.getLogger(ShopCarService.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        } catch (CorruptInsertionException ex) {
+            System.getLogger(ShopCarService.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        } catch (KeyNotGenerateException ex) {
+            System.getLogger(ShopCarService.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         } finally {
             connection.setAutoCommit(true);
         }
+        if (!res) {
+            return res;
+        }
+        try {
+            res = transaction.update(connection, ss, pw.getTransaction());
+            if (!res || transaction.isError()) {
+                return returnMessageError("FINALIZACION DE LA TRANSACCION CORRUPTA");
+            }
+            res = returnMessageOk("OPERACION EXITOSA");
+        } catch (SQLException ex) {
+            FuncLogs.log(getClass(), ex, process_name, "", ex.getMessage());
+            return returnMessageError(ex.getMessage());
+        } catch (ServiceException ex) {
+            FuncLogs.log(getClass(), ex, process_name, "", ex.getMessage());
+            return returnMessageError(ex.getErrorCode(), ex.getMessage());
+        }
+        return res;
     }
 
     public List<WaterIntakeUserDTO> search(JDBConnection connection, SystemSession ss, ShopCartWrapperDTO dto) {

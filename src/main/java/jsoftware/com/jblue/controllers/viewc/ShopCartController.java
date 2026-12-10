@@ -31,9 +31,11 @@ import jsoftware.com.jblue.model.events.SearchUserTyped;
 import jsoftware.com.jblue.model.factories.ConnectionFactory;
 import jsoftware.com.jblue.model.service.ShopCarService;
 import jsoftware.com.jblue.sys.SystemSession;
+import jsoftware.com.jblue.util.Func;
 import jsoftware.com.jblue.views.framework.AbstractModuleView;
 import jsoftware.com.jblue.views.mod.com.ShopCartView;
 import jsoftware.com.jblue.views.mod.pro.ShoppingCartProcess;
+import jsoftware.com.jpaymentlib.model.dto.OperationDTO;
 import jsoftware.com.jpaymentlib.model.dto.PaymentDTO;
 import jsoftware.com.jpaymentlib.model.dto.PaymentHeaderDTO;
 import jsoftware.com.jpaymentlib.model.dto.wrp.PaymentWrapper;
@@ -184,29 +186,41 @@ public class ShopCartController extends AbstractDBViewController {
         }
 
         BigDecimal amountReceived = BigDecimal.ZERO;
+        //SI EL USUARIO NO CONFIRMA EL PAGO, SE CORTA EL FLUJO
+        if (option != JOptionPane.YES_OPTION) {
+            return;
+        }
+        String input = JOptionPane.showInputDialog(view, "DINERO INGRESADO");
 
-        if (option == JOptionPane.YES_OPTION) {
-            String input = JOptionPane.showInputDialog(view, "DINERO INGRESADO");
+        // Si el usuario cancela el input o lo deja en blanco, abortamos
+        if (input == null || input.trim().isEmpty()) {
+            returnMessage(view, "CAMPO VACIO");
+            return;
+        }
 
-            // Si el usuario cancela el input o lo deja en blanco, abortamos
-            if (input == null || input.trim().isEmpty()) {
+        // SE CANCELA SI EL USUARIO INGRESA ALGO QUE NO SEA UN VALOR DECIMAL
+        if (!input.matches(Func.REGEX_INTEGER) || !input.matches(Func.REGEX_DECIMAL_NUMBER)) {
+            returnMessage(view, "FORMATO NO VALIDO");
+            return;
+        }
+
+        try {
+            // Limpiamos espacios y reemplazamos comas por puntos por si acaso
+            String cleanAmount = input.trim().replace(",", ".");
+            amountReceived = new BigDecimal(cleanAmount);
+            //VALIDAMOS QUE NO SEA 0
+            if (amountReceived.compareTo(BigDecimal.ZERO) == 0) {
+                JOptionPane.showMessageDialog(view, "El monto no puede ser cero.", "Dato inválido", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-
-            try {
-                // Limpiamos espacios y reemplazamos comas por puntos por si acaso
-                String cleanAmount = input.trim().replace(",", ".");
-                amountReceived = new BigDecimal(cleanAmount);
-
-                if (amountReceived.compareTo(BigDecimal.ZERO) < 0) {
-                    JOptionPane.showMessageDialog(view, "El monto no puede ser negativo.", "Dato inválido", JOptionPane.WARNING_MESSAGE);
-                    return;
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(view, "Monto inválido: '" + input + "'. Ingresa solo números.", "Error de formato", JOptionPane.ERROR_MESSAGE);
+            // VALIDAMOS QUE NO SEA NEGATIVO
+            if (amountReceived.compareTo(BigDecimal.ZERO) < 0) {
+                JOptionPane.showMessageDialog(view, "El monto no puede ser negativo.", "Dato inválido", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(view, "Monto inválido: '" + input + "'. Ingresa solo números.", "Error de formato", JOptionPane.ERROR_MESSAGE);
+            return;
         }
 
         // Abrimos la conexión solo hasta que los datos de entrada ya son seguros
@@ -218,6 +232,10 @@ public class ShopCartController extends AbstractDBViewController {
             pym_wrp.setPayment_line(option != JOptionPane.YES_OPTION);
 
             PaymentHeaderDTO header = pym_wrp.getHeader();
+            if (amountReceived.compareTo(header.getTotal_amount()) < 0) {
+                returnMessage(view, "El monto no puede ser menor");
+                return;
+            }
             header.setAmount_received(amountReceived);
 
             PaymentDTO payment = pym_wrp.getPayment();
@@ -236,8 +254,9 @@ public class ShopCartController extends AbstractDBViewController {
                 return;
             }
             view.showData();
+            OperationDTO operation = pym_wrp.getOperation();
             if (res) {
-                returnMessage(view, true);
+                returnMessage(view, true, "SE REGISTRO EL PAGO CON FOLIO: '%s' Y NUMERO DE OPERACION: '%s'".formatted(operation.getPaymentId(), operation.getId()));
             }
         } catch (Exception e) {
             e.printStackTrace();

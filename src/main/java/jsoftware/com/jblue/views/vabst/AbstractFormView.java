@@ -5,6 +5,7 @@
 package jsoftware.com.jblue.views.vabst;
 
 import java.awt.CardLayout;
+import java.util.List;
 import jsoftware.com.jblue.controllers.Controller;
 import jsoftware.com.jblue.controllers.compc.FormController;
 import jsoftware.com.jblue.model.dto.wrp.ModuleWrapperDTO;
@@ -138,6 +139,10 @@ public abstract class AbstractFormView<T extends ModuleWrapperDTO> extends Abstr
 
     public void setFcontroller(FormController fcontroller) {
         this.fcontroller = fcontroller;
+    }
+
+    public List<AbstractModuleView<T>> getViews() {
+        return views;
     }
 
 }

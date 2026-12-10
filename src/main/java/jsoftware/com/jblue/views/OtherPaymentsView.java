@@ -16,8 +16,6 @@
  */
 package jsoftware.com.jblue.views;
 
-import jsoftware.com.jblue.model.trash._PaymentDTO;
-
 /**
  *
  * @author juanp
@@ -371,8 +369,8 @@ public class OtherPaymentsView extends javax.swing.JPanel {
     private javax.swing.JPanel options_panel;
     private javax.swing.JPanel panel_campos;
     private javax.swing.JPanel panel_izq;
-    private javax.swing.JList<_PaymentDTO> payments_paid_list;
-    private javax.swing.JList<_PaymentDTO> pending_payments_list;
+    private javax.swing.JList<String> payments_paid_list;
+    private javax.swing.JList<String> pending_payments_list;
     private javax.swing.JLabel range;
     private javax.swing.JButton register_button;
     private javax.swing.JPanel register_panel;

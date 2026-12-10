@@ -21,11 +21,10 @@ import java.util.Map;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
-import jsoftware.com.jblue.model.trash._PaymentConceptDTO;
 import jsoftware.com.jblue.util.GraphicsUtils;
 import jsoftware.com.jblue.views.framework.DBObjectValues;
 import jsoftware.com.jblue.views.framework.DBView;
-import jsoftware.com.jutil.db.JDBMapObject;
+import jsoftware.com.jpaymentlib.model.dto.PaymentConceptDTO;
 import jsoftware.com.jutil.swingw.modelos.JTableModel;
 import org.apache.commons.collections4.map.HashedMap;
 
@@ -33,12 +32,12 @@ import org.apache.commons.collections4.map.HashedMap;
  *
  * @author juan pablo campos casasanero
  */
-public final class PaymentConceptView extends DBView<_PaymentConceptDTO> implements DBObjectValues<_PaymentConceptDTO> {
+public final class PaymentConceptView extends DBView<PaymentConceptDTO> implements DBObjectValues<PaymentConceptDTO> {
 
     private static final long serialVersionUID = 1L;
 
     private JTableModel model;
-    private _PaymentConceptDTO object_search;
+    private PaymentConceptDTO object_search;
     private final CardLayout ly;
 
     /**
@@ -526,11 +525,11 @@ public final class PaymentConceptView extends DBView<_PaymentConceptDTO> impleme
 
     @Override
     public void setObjectSearch(Object o) {
-        this.object_search = (_PaymentConceptDTO) o;
+        this.object_search = (PaymentConceptDTO) o;
     }
 
     @Override
-    public _PaymentConceptDTO getObjectSearch() {
+    public PaymentConceptDTO getObjectSearch() {
         return object_search;
     }
 
@@ -553,12 +552,12 @@ public final class PaymentConceptView extends DBView<_PaymentConceptDTO> impleme
     }
 
     @Override
-    public _PaymentConceptDTO getValues(boolean update) {
+    public PaymentConceptDTO getValues(boolean update) {
         Map<String, Object> map = new HashedMap<>(7);
         if (update) {
         } else {
         }
-        return new _PaymentConceptDTO(map);
+        return new PaymentConceptDTO();
     }
 
 }

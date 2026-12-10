@@ -17,13 +17,12 @@
 package jsoftware.com.jblue.views.framework;
 
 import jsoftware.com.jblue.controllers.compc.TableController;
-import jsoftware.com.jutil.db.JDBMapObject;
 
 /**
  *
  * @author jp
  */
-public abstract class DBView<T extends JDBMapObject> extends SimpleView implements TableSearchViewModel {
+public abstract class DBView<T> extends SimpleView implements TableSearchViewModel {
 
     private static final long serialVersionUID = 1L;
 

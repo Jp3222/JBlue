@@ -4,15 +4,20 @@
  */
 package jsoftware.com.jblue.model.service;
 
+import java.net.UnknownHostException;
 import java.sql.SQLException;
 import java.util.List;
 import jsoftware.com.jblue.model.abst.AbstractService;
 import jsoftware.com.jblue.model.constants.Const;
 import jsoftware.com.jblue.model.dao.HistoryDAO;
 import jsoftware.com.jblue.model.dao.WaterIntakeUserDAO;
+import jsoftware.com.jblue.model.dto.ProgramHistoryDTO;
 import jsoftware.com.jblue.model.dto.WaterIntakeUserDTO;
 import jsoftware.com.jblue.model.dto.wrp.ShopCartWrapperDTO;
 import jsoftware.com.jblue.model.exp.DataAccesObjectException;
+import jsoftware.com.jblue.model.exp.ServiceException;
+import jsoftware.com.jblue.model.exp.imp.CorruptInsertionException;
+import jsoftware.com.jblue.model.exp.imp.KeyNotGenerateException;
 import jsoftware.com.jblue.sys.SystemSession;
 import jsoftware.com.jblue.utils.platf.FuncLogs;
 import jsoftware.com.jutil.db.JDBConnection;
@@ -25,11 +30,13 @@ public class WaterIntakeUserService extends AbstractService {
 
     private final WaterIntakeUserDAO wki_user;
     private final HistoryDAO hys;
+    private final HistoryService hys_service;
 
     public WaterIntakeUserService(boolean dev_flag, String process_name) {
         super(dev_flag, process_name);
-        wki_user = new WaterIntakeUserDAO(dev_flag, user_message);
+        wki_user = new WaterIntakeUserDAO(dev_flag, process_name);
         hys = HistoryDAO.getInstance();
+        hys_service = new HistoryService(dev_flag, process_name);
     }
 
     public boolean saveProcess(JDBConnection connection, WaterIntakeUserDTO dto, WaterIntakeUserDTO old_dto) {
@@ -192,18 +199,22 @@ public class WaterIntakeUserService extends AbstractService {
         return wki_user.search(connection, dto.getWki_user().getUser_name());
     }
 
-    public boolean updateLastPayment(JDBConnection connection, SystemSession ss, WaterIntakeUserDTO dto) {
+    public boolean updateLastPayment(JDBConnection connection, SystemSession ss, WaterIntakeUserDTO dto, int transaction_id) {
         boolean res = false;
         try {
             res = this.wki_user.updateLastPayment(connection, dto);
             if (!res) {
                 return returnMessageError("ULTIMO PAGO NO ACTUALIZADO");
             }
-//            res = hys.insert(connection, Const.INDEX_WKI_USER, "SE ACTUALIZO EL ULT PAGO: %s - %s".formatted(dto.getId(), dto.getUserName()));
-//            if (!res) {
-//                returnMessageError("REGISTRO EN BITACORA CORRUPTO");
-//            }
-        } catch (SQLException ex) {
+            ProgramHistoryDTO programHistoryDTO = ss.getProgramHistoryDTO(transaction_id, Const.INDEX_WKI_PYM_USER, dto.getId(), true);
+            programHistoryDTO.setDescription(
+                    "SE ACTUALIZO EL ULTIMO PAGO DEL USUARIO "
+                    + dto.getWater_intake_id()
+                    + ", AÑO: " + dto.getFiscal_year()
+                    + ", MES: " + dto.getLast_month_paid());
+            res = hys_service.update(connection, ss, programHistoryDTO);
+
+        } catch (SQLException | ServiceException | UnknownHostException | CorruptInsertionException | KeyNotGenerateException ex) {
             FuncLogs.log(getClass(), ex, process_name, "", ex.getMessage());
             return returnMessageError(ex.getMessage());
         }

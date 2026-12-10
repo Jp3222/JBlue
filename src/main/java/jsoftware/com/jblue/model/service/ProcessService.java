@@ -401,7 +401,7 @@ public class ProcessService extends AbstractService implements Serializable {
             }
 
             PaymentWrapper payment_wrp = dto.getPayment_wrp();
-            res = payment_service.save(connection, ss, payment_wrp);
+            res = payment_service.save(connection, ss, payment_wrp, -1);
             if (!res || payment_service.isError()) {
                 rollback(connection);
                 return returnMessageError(payment_service.getErrorCode(), payment_service.getUserMessage());

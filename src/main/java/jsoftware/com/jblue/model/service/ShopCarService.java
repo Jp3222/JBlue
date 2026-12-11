@@ -5,11 +5,13 @@
 package jsoftware.com.jblue.model.service;
 
 import java.net.UnknownHostException;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import jsoftware.com.jblue.controllers.viewc.ShopCartController;
 import jsoftware.com.jblue.model.abst.AbstractService;
 import jsoftware.com.jblue.model.constants.Const;
 import jsoftware.com.jblue.model.dao.ViewsDAO;
@@ -25,6 +27,8 @@ import jsoftware.com.jblue.model.exp.imp.CorruptInsertionException;
 import jsoftware.com.jblue.model.exp.imp.KeyNotGenerateException;
 import jsoftware.com.jblue.sys.SystemSession;
 import jsoftware.com.jblue.utils.platf.FuncLogs;
+import jsoftware.com.jdocument.model.dto.wrp.ReceiptWrapperDTO;
+import jsoftware.com.jdocument.service.PaymentPdfReceiptService;
 import jsoftware.com.jpaymentlib.model.dao.WaterIntakePaymentUserDAO;
 import jsoftware.com.jpaymentlib.model.dto.PaymentInputBuilder;
 import jsoftware.com.jpaymentlib.model.dto.PaymentInputDTO;
@@ -49,6 +53,7 @@ public class ShopCarService extends AbstractService {
     private final WaterIntakePaymentUserDAO pym_dao;
     private final TransactionHistoryService transaction;
     private final HistoryService hys;
+    private PaymentPdfReceiptService pdf;
 
     public ShopCarService(boolean dev_flag, String process_name) {
         super(dev_flag, process_name);
@@ -59,6 +64,7 @@ public class ShopCarService extends AbstractService {
         pym_dao = new WaterIntakePaymentUserDAO(dev_flag, process_name);
         transaction = new TransactionHistoryService(dev_flag, process_name);
         hys = new HistoryService(dev_flag, process_name);
+        this.pdf = new PaymentPdfReceiptService(false, ShopCartController.class.getName());
     }
 
     public boolean calculation(JDBConnection connection, SystemSession ss, ShopCartWrapperDTO dto) {
@@ -251,6 +257,21 @@ public class ShopCarService extends AbstractService {
         } catch (ServiceException ex) {
             FuncLogs.log(getClass(), ex, process_name, "", ex.getMessage());
             return returnMessageError(ex.getErrorCode(), ex.getMessage());
+        }
+        return res;
+    }
+
+    public boolean exportReceipt(JDBConnection connection, SystemSession ss, ShopCartWrapperDTO wrp, Path path) {
+        boolean res = false;
+        ReceiptWrapperDTO dto = new ReceiptWrapperDTO();
+        dto.setFolio(wrp.getPym_wrp().getOperation().getPaymentId());
+        res = pdf.export(connection, ss, dto, path);
+        if (!res) {
+            return returnMessageError("ERROR AL GENERAR EL RECIBO");
+        }
+        res = payment_service.reprint(connection, ss, wrp.getPym_wrp());
+        if (!res || payment_service.isError()) {
+            return returnMessageError(payment_service.getUserMessage());
         }
         return res;
     }

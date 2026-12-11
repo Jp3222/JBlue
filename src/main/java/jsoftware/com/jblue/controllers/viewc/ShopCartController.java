@@ -16,10 +16,12 @@
  */
 package jsoftware.com.jblue.controllers.viewc;
 
+import java.awt.Desktop;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
@@ -32,9 +34,11 @@ import jsoftware.com.jblue.model.factories.ConnectionFactory;
 import jsoftware.com.jblue.model.service.ShopCarService;
 import jsoftware.com.jblue.sys.SystemSession;
 import jsoftware.com.jblue.util.Func;
+import jsoftware.com.jblue.utils.platf.FuncLogs;
 import jsoftware.com.jblue.views.framework.AbstractModuleView;
 import jsoftware.com.jblue.views.mod.com.ShopCartView;
 import jsoftware.com.jblue.views.mod.pro.ShoppingCartProcess;
+import jsoftware.com.jdocument.util.FuncSw;
 import jsoftware.com.jpaymentlib.model.dto.OperationDTO;
 import jsoftware.com.jpaymentlib.model.dto.PaymentDTO;
 import jsoftware.com.jpaymentlib.model.dto.PaymentHeaderDTO;
@@ -60,6 +64,7 @@ public class ShopCartController extends AbstractDBViewController {
 
     public ShopCartController() {
         this.service = new ShopCarService(false, ShopCartController.class.getName());
+
     }
 
     @Override
@@ -180,11 +185,10 @@ public class ShopCartController extends AbstractDBViewController {
                 JOptionPane.YES_NO_OPTION // Evita que exista el botón Cancelar ambiguo
         );
 
-        // Si el usuario cierra la ventana (CLOSED_OPTION), abortamos sin abrir conexión
+        //SI EL USUARIO CIERRA LA VENTANA SE CORTA EL FLUJO
         if (option == JOptionPane.CLOSED_OPTION) {
             return;
         }
-
         BigDecimal amountReceived = BigDecimal.ZERO;
         //SI EL USUARIO NO CONFIRMA EL PAGO, SE CORTA EL FLUJO
         if (option != JOptionPane.YES_OPTION) {
@@ -192,18 +196,17 @@ public class ShopCartController extends AbstractDBViewController {
         }
         String input = JOptionPane.showInputDialog(view, "DINERO INGRESADO");
 
-        // Si el usuario cancela el input o lo deja en blanco, abortamos
+        //SI EL VALOR INGRESADO ES VACIO O NULL SE CORTA EL FLUJO
         if (input == null || input.trim().isEmpty()) {
             returnMessage(view, "CAMPO VACIO");
             return;
         }
 
-        // SE CANCELA SI EL USUARIO INGRESA ALGO QUE NO SEA UN VALOR DECIMAL
+        //SI EL USUARIO INGRESA ALGO QUE NO SEA UN VALOR DECIMAL SE CORTA EL FLUJO
         if (!input.matches(Func.REGEX_INTEGER) || !input.matches(Func.REGEX_DECIMAL_NUMBER)) {
             returnMessage(view, "FORMATO NO VALIDO");
             return;
         }
-
         try {
             // Limpiamos espacios y reemplazamos comas por puntos por si acaso
             String cleanAmount = input.trim().replace(",", ".");
@@ -213,7 +216,7 @@ public class ShopCartController extends AbstractDBViewController {
                 JOptionPane.showMessageDialog(view, "El monto no puede ser cero.", "Dato inválido", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            // VALIDAMOS QUE NO SEA NEGATIVO
+            //VALIDAMOS QUE NO SEA NEGATIVO
             if (amountReceived.compareTo(BigDecimal.ZERO) < 0) {
                 JOptionPane.showMessageDialog(view, "El monto no puede ser negativo.", "Dato inválido", JOptionPane.WARNING_MESSAGE);
                 return;
@@ -226,7 +229,7 @@ public class ShopCartController extends AbstractDBViewController {
         // Abrimos la conexión solo hasta que los datos de entrada ya son seguros
         try (JDBConnection connection = ConnectionFactory.getIntance().getMainConnection()) {
             ShopCartWrapperDTO wrp = view.getDtoWrapper();
-
+            SystemSession ss = SystemSession.getInstancia();
             PaymentWrapper pym_wrp = wrp.getPym_wrp();
             pym_wrp.setPaid(option == JOptionPane.YES_OPTION);
             pym_wrp.setPayment_line(option != JOptionPane.YES_OPTION);
@@ -237,7 +240,6 @@ public class ShopCartController extends AbstractDBViewController {
                 return;
             }
             header.setAmount_received(amountReceived);
-
             PaymentDTO payment = pym_wrp.getPayment();
             if (pym_wrp.isPaid()) {
                 payment.setPayment_method_id(1);
@@ -248,7 +250,7 @@ public class ShopCartController extends AbstractDBViewController {
                 payment.setStatus(8);
                 header.setChange_returned(BigDecimal.ZERO);
             }
-            boolean res = service.payment(connection, SystemSession.getInstancia(), wrp);
+            boolean res = service.payment(connection, ss, wrp);
             if (!res || service.isError()) {
                 JOptionPane.showMessageDialog(view, service.getUserMessage());
                 return;
@@ -256,10 +258,29 @@ public class ShopCartController extends AbstractDBViewController {
             view.showData();
             OperationDTO operation = pym_wrp.getOperation();
             if (res) {
-                returnMessage(view, true, "SE REGISTRO EL PAGO CON FOLIO: '%s' Y NUMERO DE OPERACION: '%s'".formatted(operation.getPaymentId(), operation.getId()));
+                String msg;
+                msg = """
+                      SE REGISTRO EL PAGO CON FOLIO: '%s' Y NUMERO DE OPERACION: '%s'
+                      ¿DESEA GENERAR UN RECIBO?
+                      """;
+                int input_2 = JOptionPane.showConfirmDialog(view, msg.formatted(operation.getPaymentId(), operation.getId()));
+                if (input_2 == JOptionPane.YES_OPTION) {
+                    Path path = FuncSw.getPath(operation.getPaymentId());
+                    boolean exportReceipt = service.exportReceipt(connection, ss, wrp, path);
+                    if (exportReceipt && !service.isError()) {
+                        //SE ABRE EL RECIBO
+                        Desktop.getDesktop().open(path.toFile());
+                    } else {
+                        //SE MUESTRA MENSAJE DE ERROR
+                        JOptionPane.showMessageDialog(view, service.getUserMessage());
+                    }
+                }
             }
+            //REGRESAMOS TODO AL ESTADO INICIAL
+            view.initialState();
         } catch (Exception e) {
-            e.printStackTrace();
+            FuncLogs.log(getClass(), e, view.getProcessName(), "", e.getMessage());
+            returnMessage(view, e.getMessage());
         }
     }
 

@@ -26,7 +26,6 @@ import jsoftware.com.jblue.util.Filters;
 import jsoftware.com.jblue.util.Formats;
 import jsoftware.com.jblue.views.framework.DBObjectValues;
 import jsoftware.com.jblue.views.framework.DBView;
-import jsoftware.com.jutil.db.JDBMapObject;
 import jsoftware.com.jutil.swingw.modelos.JTableModel;
 
 /**
@@ -426,13 +425,7 @@ public final class StreetsView extends DBView implements DBObjectValues<StreetDT
 
     @Override
     public StreetDTO getValues(boolean update) {
-        StreetDTO o = new StreetDTO();
-        if (update) {
-            o.put("street_name", Formats.getTextFormat(streed_name_field.getText()));
-        } else {
-            o.put("street_name", Formats.getTextFormat(streed_name_field.getText()));
-        }
-        return o;
+        return new StreetDTO();
     }
 
     @Override

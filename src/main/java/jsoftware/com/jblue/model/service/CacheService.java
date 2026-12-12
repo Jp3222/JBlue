@@ -32,7 +32,7 @@ public class CacheService extends AbstractService {
         super(dev_flag, process_name);
         street = new StreetDAO(dev_flag, user_message);
         status = new StatusDAO(dev_flag, user_message);
-        street_cache = new TreeSet<>((a, b) -> a.compareTo(b));
+        //street_cache = new TreeSet<>((a, b) -> a.compareTo(b));
         status_cache = new TreeSet<>((a, b) -> a.compareTo(b));
     }
 

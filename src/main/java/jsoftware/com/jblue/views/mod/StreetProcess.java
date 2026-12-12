@@ -444,7 +444,7 @@ public final class StreetProcess extends AbstractModuleView<StreetWrapperDTO> im
         }
         dto.setValid(res);
         StreetDTO values = getValues(false);
-        dto.getStreet().setMap(values.getMap());
+        dto.setStreet(values);
     }
 
     @Override
@@ -461,9 +461,9 @@ public final class StreetProcess extends AbstractModuleView<StreetWrapperDTO> im
 
     @Override
     public StreetDTO getValues(boolean update) {
-        Map<String, Object> map = new HashMap<>();
-        map.put("street_name", Func.nullSafeToString(street_name_field.getText()));
-        return new StreetDTO(map);
+        StreetDTO dto = new StreetDTO();
+        dto.setStreet_name(Func.input(street_name_field.getText()));
+        return dto;
     }
 
 }

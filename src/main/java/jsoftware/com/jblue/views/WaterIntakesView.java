@@ -670,8 +670,8 @@ public final class WaterIntakesView extends AbstractProcessView<WaterIntakeDTO> 
         String _user = user_search.getId() + "";
         String _water_inatke = water_intake_types_search.getId();
         String _cost_procedure = operation_cost_field.getText();
-        String _street1 = street1_search.getId();
-        String _street2 = street2_search.getId();
+        String _street1 = street1_search.getId() + "";
+        String _street2 = street2_search.getId() + "";
         String _location = location_field.getText();
         String _description = "";
         String _status = "1";

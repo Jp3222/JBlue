@@ -166,7 +166,7 @@ public final class CacheFactory {
     /**
      * Caché de calles.
      */
-    public static final MemoListCache<StreetDTO> STREETS = new MemoListCache<>(Const.CAT_STREET_TABLE, StreetDTO.class);
+    //public static final MemoListCache<StreetDTO> STREETS = new MemoListCache<>(Const.CAT_STREET_TABLE, StreetDTO.class);
     /**
      * Caché de empleados.
      */
@@ -186,8 +186,7 @@ public final class CacheFactory {
      */
     public static final MemoListCache[] CACHES = {
         //EMPLOYEE_TYPES, // Se mantiene el comentario original.
-        WATER_INTAKES_TYPES,
-        STREETS, //EMPLOYEES,
+        WATER_INTAKES_TYPES, //STREETS, //EMPLOYEES,
     //USERS,
     //WATER_INTAKES,
     };

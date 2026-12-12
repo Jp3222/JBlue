@@ -463,7 +463,7 @@ public final class EmployeeRegistrationView extends AbstractModuleView<EmployeeR
         dto.setBirthdate(datePicker.getDate());
         dto.setLast_name1(Formats.getTextFormat(email_field.getText()));
         dto.setLast_name2(Formats.getTextFormat(phone_number_field.getText()));
-        String id = street1_field.getItemAt(street1_field.getSelectedIndex()).getId();
+        String id = street1_field.getItemAt(street1_field.getSelectedIndex()).getId() + "";
         dto.setStreet1(Integer.parseInt(id));
         String s2 = street2_field.getSelectedIndex() <= 0 ? null : String.valueOf(street2_field.getSelectedIndex());
         dto.setStreet1(Integer.parseInt(s2));

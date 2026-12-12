@@ -15,7 +15,7 @@ public class StreetWrapperDTO extends ModuleWrapperDTO {
 
     private static final long serialVersionUID = 1L;
 
-    private final StreetDTO street;
+    private StreetDTO street;
     private boolean valid;
 
     public StreetWrapperDTO(String module_id, String module_name) {
@@ -34,6 +34,10 @@ public class StreetWrapperDTO extends ModuleWrapperDTO {
 
     public StreetDTO getStreet() {
         return street;
+    }
+
+    public void setStreet(StreetDTO street) {
+        this.street = street;
     }
 
     @Override
@@ -75,7 +79,7 @@ public class StreetWrapperDTO extends ModuleWrapperDTO {
 
     @Override
     public void clear() {
-        street.getMap().clear();
+        street = new StreetDTO();
     }
 
 }

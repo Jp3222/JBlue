@@ -84,13 +84,13 @@ public class WaterIntakesController extends AbstractDBViewController<WaterIntake
     }
 
     private void search_street1() {
-        StreetDTO street = ObjectSearchComponent.getStreet(null);
-        view.setStreet1_search(street);
+        //StreetDTO street = ObjectSearchComponent.getStreet(null);
+        //view.setStreet1_search(street);
     }
 
     private void search_street2() {
-        StreetDTO street = ObjectSearchComponent.getStreet(null);
-        view.setStreet2_search(street);
+//        StreetDTO street = ObjectSearchComponent.getStreet(null);
+//        view.setStreet2_search(street);
     }
 
     private void search_water_inatake_type() {

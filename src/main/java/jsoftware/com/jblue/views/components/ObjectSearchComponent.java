@@ -41,8 +41,8 @@ public final class ObjectSearchComponent<T extends JDBMapObject> extends JDialog
 
     private static final long serialVersionUID = 1L;
 
-    public static StreetDTO getStreet(JFrame padre) {
-        ObjectSearchComponent<StreetDTO> o = new ObjectSearchComponent(padre, true, CacheFactory.STREETS);
+    public static Object getStreet(JFrame padre) {
+        ObjectSearchComponent<?> o = new ObjectSearchComponent(padre, true, null);
         o.setVisible(true);
         if (o.getReturnStatus() == ObjectSearchComponent.RET_CANCEL) {
             return null;

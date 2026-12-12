@@ -42,18 +42,18 @@ public class StreetService extends AbstractService {
 
             //REGISTRO DEL OBJETO
             StreetDTO street = dto.getStreet();
-            street.put("colony_id", final_colony);
-            street.put("employee_last_update", final_employee);
+            street.setColony_id(final_colony);
+            street.setLast_employee_update(final_employee);
             res = dao.insert(connection, street);
             if (!res) {
-                return returnMessageError(connection, "LA CALLE " + street.getStreetName() + " NO PUDO SER REGISTRADA");
+                return returnMessageError(connection, "LA CALLE " + street.getStreet_name() + " NO PUDO SER REGISTRADA");
             }
 
             //REGISTRO EN BITACORA
             res = hys.insert(
                     connection,
                     Const.INDEX_INSERT,
-                    "SE REGISTRO LA CALLE: %s - %s".formatted(street.getId(), street.getStreetName())
+                    "SE REGISTRO LA CALLE: %s - %s".formatted(street.getId(), street.getStreet_name())
             );
             if (!res) {
                 return returnMessageError(connection, "REGISTRO EN BITACORA CORRUPTO");
@@ -77,8 +77,8 @@ public class StreetService extends AbstractService {
         try {
             connection.setAutoCommit(false);
             StreetDTO street = dto.getStreet();
-            street.put("employee_last_update", dto.getCurrent_employee().getId());
-            res = dao.update(connection, street, street);
+            street.setLast_employee_update(dto.getCurrent_employee().getId());
+            res = dao.delete(connection, street);
             if (!res) {
                 returnMessageError("LA ACTUALIZACION NO PUDO LLEVARSE ACABO");
                 rollback(connection);
@@ -87,7 +87,7 @@ public class StreetService extends AbstractService {
             res = hys.update(
                     connection,
                     Const.INDEX_INSERT,
-                    "SE ACTUALIZO LA CALLE: %s - %s".formatted(street.getId(), street.getStreetName())
+                    "SE ACTUALIZO LA CALLE: %s - %s".formatted(street.getId(), street.getStreet_name())
             );
             if (!res) {
                 returnMessageError("ACTUALIZACION EN BITACORA CORRUPTO");
@@ -98,8 +98,6 @@ public class StreetService extends AbstractService {
             connection.commit();
         } catch (SQLException e) {
             returnMessageError(e.getMessage());
-        } catch (CorruptUpdateException e) {
-            returnMessageError(e.getErrorCode(), e.getUserMessage());
         } finally {
             connection.setAutoCommit(true);
         }
@@ -111,9 +109,9 @@ public class StreetService extends AbstractService {
         try {
             connection.setAutoCommit(false);
             StreetDTO street = dto.getStreet();
-            street.put("colony_id", ss.getCurrent_instance().getColony_id());
-            street.put("status", String.valueOf(Const.INDEX_STATUS_ELIMINADO_3));
-            street.put("employee_last_update", dto.getCurrent_employee().getId());
+            street.setColony_id(ss.getCurrent_instance().getColony_id());
+            street.setStatus(Const.INDEX_STATUS_ELIMINADO_3);
+            street.setLast_employee_update(dto.getCurrent_employee().getId());
             res = dao.insert(connection, street);
             if (!res) {
                 returnMessageError("EL REGISTRO NO PUDO LLEVARSE ACABO");
@@ -123,7 +121,7 @@ public class StreetService extends AbstractService {
             res = hys.delete(
                     connection,
                     Const.INDEX_INSERT,
-                    "SE ELIMINO LA CALLE: %s - %s".formatted(street.getId(), street.getStreetName())
+                    "SE ELIMINO LA CALLE: %s - %s".formatted(street.getId(), street.getStreet_name())
             );
             if (!res) {
                 returnMessageError("REGISTRO EN BITACORA CORRUPTO");

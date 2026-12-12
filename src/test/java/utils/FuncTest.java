@@ -16,7 +16,7 @@ public class FuncTest {
 
     @Test
     public void unicode() {
-        String generateFormattedId = FuncUC.generateFormattedId(3, 1, "10000");
+        String generateFormattedId = FuncUC.getSequenceForWaterIntake(3, 1, 10000);
         System.out.println(generateFormattedId);
         System.out.println(generateFormattedId.length());
         

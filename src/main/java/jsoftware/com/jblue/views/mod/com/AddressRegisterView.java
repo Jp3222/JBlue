@@ -4,8 +4,6 @@
  */
 package jsoftware.com.jblue.views.mod.com;
 
-import java.util.HashMap;
-import java.util.Map;
 import jsoftware.com.jblue.controllers.compc.ComboBoxController;
 import jsoftware.com.jblue.model.abst.AbstractValidation;
 import jsoftware.com.jblue.model.dao.StreetDAO;
@@ -295,19 +293,9 @@ public final class AddressRegisterView<T extends ModuleWrapperDTO> extends Abstr
 
     @Override
     public AddressDTO getValues(boolean update) {
-        Map<String, Object> map = new HashMap<>();
-        String street1_id = street1_field.getItemAt(street1_field.getSelectedIndex()).getId();
-        String street2_id = street1_field.getItemAt(street1_field.getSelectedIndex()).getId();
-        String inside_number = inside_number_field.getText();
-        String outside_number = outside_number_field.getText();
-        String is_owner = is_owner_field.isSelected() ? "1" : "2";
-        String observation = observation_field.getText();
-        Func.putIfNotNull(map, "street1_id", street1_id);
-        Func.putIfNotNull(map, "street2_id", street2_id);
-        Func.putIfNotNull(map, "inside_number", inside_number);
-        Func.putIfNotNull(map, "outside_number", outside_number);
-        Func.putIfNotNull(map, "is_owner", is_owner);
-        Func.putIfNotNull(map, "observation", observation);
+        AddressDTO dto = new AddressDTO();
+        int str1 = street1_field.getSelectedIndex();
+        dto.setColony_id(street1_field.getItemAt(str1).getColony_id());
         return new AddressDTO();
     }
 
